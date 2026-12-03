@@ -27,7 +27,7 @@
     @Composable
     fun PassAccessPanel(data: PassData, timeProvider: TimeProvider, modifier: Modifier = Modifier) {
         val now = timeProvider.now()
-        val status = calculatePassStatus(data, now)
+        val status = calculatePassStatus(data.pass, data.scans, now)
         val statusText = when (status) {
             PassStatus.ACTIVE -> stringResource(R.string.pass_status_active)
             PassStatus.NOT_STARTED -> stringResource(R.string.pass_status_not_started)

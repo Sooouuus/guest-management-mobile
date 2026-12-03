@@ -14,27 +14,30 @@ import ru.nto.guestmanagement.mobile.model.PassDetails
 import ru.nto.guestmanagement.mobile.model.PassStatus
 import ru.nto.guestmanagement.mobile.model.Scan
 import java.time.LocalDateTime
-import ru.nto.guestmanagement.mobile.model.PassData
 import ru.nto.guestmanagement.mobile.model.ScanDirection
 /** A2. Чистая функция: статус пропуска на момент [now] по правилу из технического задания. */
-fun calculatePassStatus(data: PassData, now: LocalDateTime): PassStatus {
-    if (data.pass.revokedAt != null) {
+fun calculatePassStatus(
+    pass: PassDetails,
+    scans: List<Scan>,
+    now: LocalDateTime
+): PassStatus {
+    if (pass.revokedAt != null) {
         return PassStatus.BLOCKED
     }
 
-    if (now.isBefore(data.pass.validFrom)) {
+    if (now.isBefore(pass.validFrom)) {
         return PassStatus.NOT_STARTED
     }
 
-    if (now.isAfter(data.pass.validTo)) {
+    if (now.isAfter(pass.validTo)) {
         return PassStatus.EXPIRED
     }
-    val entries = data.scans
+    val entries = scans
         .count {
             it.direction == ScanDirection.ENTRY &&
                     !it.scannedAt.isAfter(now)
         }
-    if (entries >= data.pass.maxEntries) {
+    if (entries >= pass.maxEntries) {
         return PassStatus.EXHAUSTED
     }
     else {
