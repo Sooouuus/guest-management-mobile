@@ -13,7 +13,11 @@ package ru.nto.guestmanagement.mobile.task.a3
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import ru.nto.guestmanagement.mobile.model.PassScreenState
-
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.testTag
 /** A3. Индикатор загрузки, ошибка с кнопкой «Повторить», кнопка «Обновить», надпись «Нет связи». */
 @Composable
 fun PassLoadControls(
@@ -22,5 +26,46 @@ fun PassLoadControls(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // TODO A3
+    Column(modifier = modifier) {
+        when (state) {
+            is PassScreenState.InitialLoading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.testTag("pass_loading")
+                )
+            }
+            is PassScreenState.InitialError -> {
+                Text(
+                    text = state.message,
+                    modifier = Modifier.testTag("pass_error")
+                )
+                Button(
+                    onClick = onRetry,
+                    modifier = Modifier.testTag("pass_retry")
+                ) {
+                    Text(text = "Повторить")
+                }
+            }
+            is PassScreenState.Content -> {
+                if (state.isRefreshing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.testTag("pass_loading")
+                    )
+                }
+
+                Button(
+                    onClick = onRefresh,
+                    enabled = !state.isRefreshing,
+                    modifier = Modifier.testTag("pass_refresh")
+                ) {
+                    Text(text = "Обновить")
+                }
+                if (!state.isRefreshing && state.isOffline) {
+                    Text(
+                        text = "Нет связи",
+                        modifier = Modifier.testTag("pass_offline")
+                    )
+                }
+            }
+        }
+    }
 }
